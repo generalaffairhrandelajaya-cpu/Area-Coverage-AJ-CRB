@@ -1,0 +1,6 @@
+{
+  "name": "andela-peta",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": { "@vercel/functions": "^2.0.0" }
+}

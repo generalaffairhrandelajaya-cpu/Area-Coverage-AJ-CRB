@@ -1,0 +1,26 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Peta Outlet Andela Jaya per Area</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>html,body{margin:0;height:100%;font:13px Arial}body{display:flex;flex-direction:column}#bar{padding:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#1F4E78;color:#fff}#m{flex:1}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px}select,input[type=search]{padding:4px}</style></head><body>
+<div id="bar"><b>Peta Outlet Andela</b><select id="a"></select><input type="search" id="q" placeholder="Cari nama toko"><span id="f"></span><span id="n"></span></div><div id="m"></div>
+<script src="data.js"></script>
+<script>
+const D=window.DATA;;
+const map=L.map('m',{preferCanvas:true});
+const es=s=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+s+'/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri',maxZoom:19});
+const st=es('World_Street_Map').addTo(map);L.control.layers({Jalan:st,Satelit:es('World_Imagery')}).addTo(map);
+const g=L.layerGroup().addTo(map),A=document.getElementById('a'),Q=document.getElementById('q'),F=document.getElementById('f');
+const T=[['RO, titik akurat','#0a8f3c',1],['RO, titik perkiraan','#0a8f3c',0],['Belum RO (Nielsen)','#d32f2f',1],['Perlu dicek','#f59e0b',1],['Belum RO (Google)','#2563eb',1]];
+F.innerHTML=T.map((t,i)=>`<label><input type="checkbox" checked value="${i}"><i style="background:${t[2]?t[1]:'#fff'};border:2px solid ${t[1]}"></i>${t[0]}</label> `).join('');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const all=[...D.o.map(r=>({la:r[0],lo:r[1],n:r[2],a:r[3],d:r[4],t:r[5]?0:1,x:`Status: ${r[6]}<br>Sales: ${esc(r[7])}<br>Omzet 2025: Rp${r[8].toLocaleString('id-ID')} juta`})),...D.p.map(r=>({la:r[0],lo:r[1],n:r[2],a:r[3],d:r[4],t:r[5]==1?3:r[5]==3?4:2,x:''}))];
+const par=a=>a.startsWith('Indramayu ')?'Indramayu':a.startsWith('Kuningan ')?'Kuningan':a.startsWith('Majalengka ')?'Majalengka':a.startsWith('Cirebon Barat ')?'Cirebon Barat':a.startsWith('Tegal ')?'Kabupaten Tegal':a;
+const names=[...new Set(all.map(r=>par(r.a)))].sort(),subs=[...new Set(all.map(r=>r.a).filter(a=>par(a)!==a))].sort();
+A.innerHTML='<option value="">Semua area</option>'+names.map(a=>`<option>${a}</option>`).join('')+'<optgroup label="Usulan pecahan">'+subs.map(a=>`<option>${a}</option>`).join('')+'</optgroup>';
+function draw(fit){g.clearLayers();const on=[...F.querySelectorAll(':checked')].map(e=>+e.value),q=Q.value.toLowerCase(),c=[0,0,0,0,0],b=[];
+for(const r of all){if(A.value&&r.a!==A.value&&par(r.a)!==A.value)continue;if(q&&!r.n.toLowerCase().includes(q))continue;c[r.t]++;if(!on.includes(r.t))continue;const t=T[r.t];b.push([r.la,r.lo]);
+L.circleMarker([r.la,r.lo],{radius:r.t<2?6:5,color:t[1],weight:2,fillColor:t[1],fillOpacity:t[2]?.85:.15}).bindPopup(`<b>${esc(r.n)}</b><br>${esc(r.d)}<br>${t[0]}<br>${r.x}<br><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.n+' '+r.d)}">Cari di Google Maps</a>`).addTo(g)}
+document.getElementById('n').textContent=`RO: ${c[0]+c[1]} (akurat ${c[0]}) | Belum RO: ${c[2]+c[4]} | Cek: ${c[3]}`;
+if(fit&&b.length)map.fitBounds(b,{padding:[20,20]})}
+A.onchange=()=>draw(1);F.onchange=()=>draw();Q.oninput=()=>draw(!!Q.value);draw(1);
+</script></body></html>
